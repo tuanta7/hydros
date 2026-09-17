@@ -6,6 +6,7 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/tuanta7/ciam/internal/config"
 	"github.com/tuanta7/ciam/internal/domain"
 	"github.com/tuanta7/ciam/internal/repository"
 	"github.com/tuanta7/ciam/pkg/utils"
@@ -41,17 +42,18 @@ func (uc *UseCase) Create(ctx context.Context, client *domain.Client) (*domain.C
 		return nil, "", err
 	}
 
-	var plainSecret string
+	var secret string
 	if client.TokenEndpointAuthMethod != string(oidc.AuthMethodNone) {
-		plainSecret, err = generateSecret()
+		secret, err = utils.GenerateRandomString(config.DefaultClientSecretLength)
 		if err != nil {
 			return nil, "", err
 		}
-		hash, err := bcrypt.GenerateFromPassword([]byte(plainSecret), bcrypt.DefaultCost)
+
+		hashedSecret, err := bcrypt.GenerateFromPassword([]byte(secret), bcrypt.DefaultCost)
 		if err != nil {
 			return nil, "", err
 		}
-		client.Secret = string(hash)
+		client.Secret = string(hashedSecret)
 	}
 
 	client.ID = id.String()
@@ -65,7 +67,7 @@ func (uc *UseCase) Create(ctx context.Context, client *domain.Client) (*domain.C
 		return nil, "", err
 	}
 
-	return created, plainSecret, nil
+	return created, secret, nil
 }
 
 func (uc *UseCase) Get(ctx context.Context, id string) (*domain.Client, error) {

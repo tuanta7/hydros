@@ -3,7 +3,8 @@ package config
 import "time"
 
 const (
-	DefaultIDTokenLifetime = time.Hour
+	DefaultClientSecretLength = 32
+	DefaultIDTokenLifetime    = time.Hour
 )
 
 const (
